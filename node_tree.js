@@ -787,6 +787,8 @@ class PreviewSplitOperation extends LayoutOperation {
 
 // the user can drag and snap a window into place
 class SnappingOperation extends LayoutOperation {
+    isSnapButtonAlreadyPressed = false;
+    snappingEnabled = false;
     showRegions = false;
     #enableSnappingModifiers;
     #enableMultiSnappingModifiers;
@@ -804,16 +806,21 @@ class SnappingOperation extends LayoutOperation {
     }
 
     onMotion(x, y, state) {
-        let snappingEnabled;
-
-        const Clutter = imports.gi.Clutter;
-        const secondaryButtonPressed = (state & Clutter.ModifierType.BUTTON3_MASK);
-        const modifierPressed = this.#enableSnappingModifiers.some((e) => (state & e));
         const noModifierRequired = this.#enableSnappingModifiers.length == 0 && !this.#activateWithNonPrimaryButton;
+        if (noModifierRequired) {
+            this.snappingEnabled = true;
+        } else {
+            const Clutter = imports.gi.Clutter;
+            const secondaryButtonPressed = (state & Clutter.ModifierType.BUTTON2_MASK) || (state & Clutter.ModifierType.BUTTON3_MASK);
+            const modifierPressed = this.#enableSnappingModifiers.some((e) => (state & e));
+            const snapButtonPressed = (this.#activateWithNonPrimaryButton && secondaryButtonPressed) || modifierPressed;
+            if (snapButtonPressed && !this.isSnapButtonAlreadyPressed) {
+                this.snappingEnabled = !this.snappingEnabled;
+            }
+            this.isSnapButtonAlreadyPressed = snapButtonPressed;
+        }
 
-        snappingEnabled = (this.#activateWithNonPrimaryButton && secondaryButtonPressed) || modifierPressed || noModifierRequired;
-
-        if (!snappingEnabled) {
+        if (!this.snappingEnabled) {
             return this.cancel();
         }
 
