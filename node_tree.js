@@ -819,7 +819,7 @@ class SnappingOperation extends LayoutOperation {
 
         let node = this.tree.findNodeAtPosition(x, y);
         if(!node){
-            return OperationResult.notHandled();
+            return this.cancel();
         }
 
         // first check for multi-region snapping using the key modifier
