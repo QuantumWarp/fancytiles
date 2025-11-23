@@ -149,10 +149,45 @@ function drawLayout(cr, node, displayRect, colors = DefaultColors, cornerRadius 
             // highlighted regions have a more active color
             c = colors.highlight;
         }
+
+        const Pango = imports.gi.Pango;
+        const PangoCairo = imports.gi.PangoCairo;
+
         cr.setSourceRGBA(c.r, c.g, c.b, c.a);
 
         let regionRect = addMargins({ x, y, width, height }, node.margin);        
         drawRoundedRect(cr, regionRect, cornerRadius, c, colors.border, cutoutRect);
+        // Create a Pango layout for the text
+        let layout = PangoCairo.create_layout(cr);
+        layout.set_text(`${width} x ${height}`, -1);
+        layout.set_font_description(Pango.FontDescription.from_string("Sans 24"));
+
+        let [textWidth, textHeight] = layout.get_size();
+        textWidth /= Pango.SCALE;   // convert from Pango units
+        textHeight /= Pango.SCALE;
+
+        let textCenterX = x + width / 2;
+        let textCenterY = y + height / 2;
+
+        // Center position
+
+        const displayRectCenterX = (displayRect.width - displayRect.x) / 2;
+        const displayRectCenterY = (displayRect.height - displayRect.y) / 2;
+
+        if (Math.abs(displayRectCenterX - textCenterX) < 300 && Math.abs(displayRectCenterY - textCenterY + 100) < 200) {
+            textCenterY -= 120;
+        }
+
+        textCenterX -= textWidth / 2;
+        textCenterY -= textHeight / 2;
+
+        // Set text color
+        cr.setSourceRGBA(1, 1, 1, 1);
+
+        // Move to position
+        cr.moveTo(textCenterX, textCenterY);
+
+        PangoCairo.show_layout(cr, layout);
     }
 
     for (let child of node.children) {

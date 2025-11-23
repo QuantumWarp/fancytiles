@@ -98,7 +98,6 @@ class GridEditor {
         area.connect('button-press-event', this.#onButtonPress.bind(this));
         area.connect('button-release-event', this.#onButtonRelease.bind(this));
         area.connect('motion-event', this.#onMotion.bind(this));
-        area.connect('button-press-event', this.#onButtonPress.bind(this));
 
         return area;
     }
@@ -265,6 +264,7 @@ class GridEditor {
         let dialog = new Dialog.Dialog(Main.uiGroup);
         dialog.set_position(dialogX, dialogY);
         dialog.set_size(dialogWidth, dialogHeight);
+
         dialog.contentLayout.add_child(new Dialog.MessageDialogContent({
             title: null,
             description:
@@ -356,7 +356,7 @@ class GridEditor {
         let [actorX, actorY] = area.get_transformed_position();
 
         // Draw the layout
-        drawLayout(cr, tree, { x: actorX, y: actorY }, this.#colors);
+        drawLayout(cr, tree, { x: actorX, y: actorY, width: area.get_width(), height: area.get_height() }, this.#colors);
 
         cr.$dispose();
     }
